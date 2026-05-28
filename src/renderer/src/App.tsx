@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 
 import Header from './components/Header'
 
-import HistoryView from './components/HistoryView'
+// import HistoryView from './components/HistoryView'
 
 import NavTabs from './components/NavTabs'
 
@@ -91,19 +91,8 @@ export default function App() {
   }, [settings.theme, settings.backgroundColor, settings.titleColor])
 
   useEffect(() => {
-
     if (!ready) return
-
     void window.todoApi.refreshWindowShape()
-
-    const timer = window.setTimeout(() => {
-
-      void window.todoApi.refreshWindowShape()
-
-    }, 120)
-
-    return () => window.clearTimeout(timer)
-
   }, [ready])
 
 
@@ -249,19 +238,12 @@ export default function App() {
 
 
   async function saveTask(id: string, title: string, priority: Priority) {
-
     const today = localDateKey()
-
-    const history = tasks.filter((task) => localDateKey(task.createdAt) !== today)
-
-    const updatedToday = sortTasksByPriority(
-
-      todayTasks.map((t) => (t.id === id ? { ...t, title, priority } : t))
-
-    )
+    const updated = tasks.map((t) => (t.id === id ? { ...t, title, priority } : t))
+    const updatedToday = sortTasksByPriority(updated.filter((task) => localDateKey(task.createdAt) === today))
+    const history = updated.filter((task) => localDateKey(task.createdAt) !== today)
 
     await persistTasks([...updatedToday, ...history])
-
   }
 
 
@@ -446,27 +428,25 @@ export default function App() {
 
 
 
-          {page === 'history' && (
-
+          {/* {page === 'history' && (
             <HistoryView
-
               tasks={tasks}
-
               onToggle={toggleTask}
-
               onDelete={deleteTask}
-
               onSave={saveTask}
-
               onClearHistory={() => void clearHistory()}
-
             />
+          )} */}
 
+          {page === 'summary' && (
+            <SummaryView
+              tasks={tasks}
+              onToggle={toggleTask}
+              onDelete={deleteTask}
+              onSave={saveTask}
+              onClearHistory={() => void clearHistory()}
+            />
           )}
-
-
-
-          {page === 'summary' && <SummaryView tasks={tasks} />}
 
         </div>
 

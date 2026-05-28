@@ -1,3 +1,4 @@
+import { useEffect, useRef, type MouseEvent } from 'react'
 import AppLogo from './AppLogo'
 import type { AppSettings } from '../types'
 
@@ -22,16 +23,47 @@ export default function Header({
   onQuit,
   onOpenSettings
 }: HeaderProps) {
+  const draggingRef = useRef(false)
+
+  useEffect(() => {
+    function onMouseMove(event: globalThis.MouseEvent): void {
+      if (!draggingRef.current) return
+      window.todoApi.moveWindowDrag(event.screenX, event.screenY)
+    }
+
+    function onMouseUp(): void {
+      if (!draggingRef.current) return
+      draggingRef.current = false
+      window.todoApi.endWindowDrag()
+    }
+
+    window.addEventListener('mousemove', onMouseMove)
+    window.addEventListener('mouseup', onMouseUp)
+    return () => {
+      window.removeEventListener('mousemove', onMouseMove)
+      window.removeEventListener('mouseup', onMouseUp)
+    }
+  }, [])
+
+  function handleTitlebarMouseDown(event: MouseEvent<HTMLElement>): void {
+    if (event.button !== 0) return
+    const target = event.target as HTMLElement
+    if (target.closest('.titlebar-actions') || target.closest('button')) return
+
+    draggingRef.current = true
+    window.todoApi.startWindowDrag(event.screenX, event.screenY)
+  }
+
   return (
-    <header className="titlebar">
-      <div className="titlebar-drag-zone">
+    <header className="titlebar" onMouseDown={handleTitlebarMouseDown}>
+      <div className="titlebar-main">
         <AppLogo icon={icon} />
         <div className="titlebar-text">
           <div className="app-title">{title}</div>
           <div className="app-date">{dateLabel}</div>
         </div>
       </div>
-      <div className="titlebar-drag-zone titlebar-drag-spacer" aria-hidden="true" />
+      <div className="titlebar-drag-spacer" aria-hidden="true" />
       <div className="titlebar-actions">
         <button
           type="button"

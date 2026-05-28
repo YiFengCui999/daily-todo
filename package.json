@@ -8,6 +8,8 @@
     "build": "electron-vite build",
     "generate-icon": "powershell -ExecutionPolicy Bypass -File scripts/generate-icon.ps1",
     "preview": "electron-vite preview",
+    "clean-release": "powershell -ExecutionPolicy Bypass -File scripts/clean-release.ps1",
+    "predist": "npm run clean-release",
     "dist": "npm run generate-icon && npm run build && electron-builder --win dir"
   },
   "dependencies": {
@@ -29,6 +31,11 @@
   "build": {
     "appId": "com.karin.todo-list",
     "productName": "Daily Todo",
+    "electronDist": "node_modules/electron/dist",
+    "asarUnpack": [
+      "**/*.node",
+      "**/node_modules/koffi/**"
+    ],
     "icon": "resources/icon.png",
     "files": [
       "out/**/*",

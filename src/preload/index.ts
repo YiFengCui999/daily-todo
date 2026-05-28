@@ -11,6 +11,11 @@ const todoApi = {
   minimize: (): Promise<void> => ipcRenderer.invoke('window:minimize'),
   quit: (): Promise<void> => ipcRenderer.invoke('window:quit'),
   refreshWindowShape: (): Promise<void> => ipcRenderer.invoke('window:refresh-shape'),
+  startWindowDrag: (screenX: number, screenY: number): void =>
+    ipcRenderer.send('window:drag-start', screenX, screenY),
+  moveWindowDrag: (screenX: number, screenY: number): void =>
+    ipcRenderer.send('window:drag-move', screenX, screenY),
+  endWindowDrag: (): void => ipcRenderer.send('window:drag-end'),
   setWindowSize: (size: WindowSize): Promise<WindowSize> => ipcRenderer.invoke('window:set-size', size),
   getStorageInfo: (): Promise<StorageInfo> => ipcRenderer.invoke('storage:get-info'),
   pickStoragePath: (): Promise<StoragePathResult> => ipcRenderer.invoke('storage:pick-and-apply'),

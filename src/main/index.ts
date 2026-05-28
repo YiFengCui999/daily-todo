@@ -4,7 +4,8 @@ import { captureDirectSelectionSync, captureForegroundHwnd, captureSelectedText,
 import { applyDataPath, getDataStore, getStorageInfo, initDataStore } from './dataStore'
 import { mergeSettings, readSettings, type AppSettings, type ShortcutSettings } from './settings'
 import { DEFAULT_WINDOW_SIZE, normalizeWindowSize, WINDOW_SIZE_LIMITS, type WindowSize } from '../shared/settingsDefaults'
-import { bindRoundedWindowShape, applyRoundedWindowShape, isWindows11OrLater } from './windowShape'
+import { bindRoundedWindowShape, applyRoundedWindowShape, scheduleRoundedWindowShape } from './windowShape'
+import { beginWindowDrag, endWindowDrag, isWindowDragging, moveWindowDrag } from './windowDrag'
 import { applyWindowIcon } from './windowIcon'
 import {
   shouldRestartForIconChange,
@@ -66,7 +67,6 @@ function createWindow(): void {
   const settings = readSettings(() => getDataStore<StoreSchema>().get('settings'))
   const { width: workAreaWidth } = screen.getPrimaryDisplay().workAreaSize
   const windowSize = settings.windowSize
-  const useNativeWin11Corners = isWindows11OrLater()
 
   syncCustomIconFromSettings(settings.icon)
 
@@ -80,8 +80,10 @@ function createWindow(): void {
     show: false,
     frame: false,
     transparent: true,
+    thickFrame: false,
     backgroundColor: '#00000000',
-    roundedCorners: useNativeWin11Corners,
+    roundedCorners: false,
+    backgroundMaterial: 'none',
     hasShadow: false,
     resizable: true,
     alwaysOnTop: settings.pinned,
@@ -95,9 +97,6 @@ function createWindow(): void {
 
   mainWindow.setBackgroundColor('#00000000')
   mainWindow.setOpacity(1)
-  if (useNativeWin11Corners) {
-    mainWindow.setBackgroundMaterial('none')
-  }
   applyWindowIcon(mainWindow, settings.icon)
   bindRoundedWindowShape(mainWindow)
 
@@ -382,6 +381,23 @@ ipcMain.handle('window:quit', () => {
 
 ipcMain.handle('window:refresh-shape', () => {
   if (mainWindow && !mainWindow.isDestroyed()) applyRoundedWindowShape(mainWindow)
+})
+
+ipcMain.on('window:drag-start', (event, screenX: number, screenY: number) => {
+  const win = BrowserWindow.fromWebContents(event.sender)
+  if (win && !win.isDestroyed()) beginWindowDrag(win, screenX, screenY)
+})
+
+ipcMain.on('window:drag-move', (_event, screenX: number, screenY: number) => {
+  if (!isWindowDragging()) return
+  moveWindowDrag(screenX, screenY)
+})
+
+ipcMain.on('window:drag-end', (event) => {
+  const win = endWindowDrag() ?? BrowserWindow.fromWebContents(event.sender)
+  if (win && !win.isDestroyed()) {
+    scheduleRoundedWindowShape(win)
+  }
 })
 
 ipcMain.handle('window:set-size', (_event, size: WindowSize) => {

@@ -7,7 +7,7 @@ type NavTabsProps = {
 
 const TABS: { id: AppPage; label: string }[] = [
   { id: 'home', label: '今日' },
-  { id: 'history', label: '历史' },
+  // { id: 'history', label: '历史' },
   { id: 'summary', label: '总结' }
 ]
 
