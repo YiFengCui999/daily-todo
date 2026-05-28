@@ -7,6 +7,7 @@
 > 若你之前用过 `C:\Users\崔益峰\daily-todo`，那是旧副本。请只在本目录开发和打包；关闭 Cursor 后可手动删除 `daily-todo` 文件夹。
 
 ## 开发
+node版本是20.18.0
 
 ```powershell
 cd H:\karin-todo-list
